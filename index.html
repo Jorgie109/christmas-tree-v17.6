@@ -97,6 +97,7 @@
     0%   { box-shadow: 0 0 0 0 rgba(255, 210, 120, .55); }
     100% { box-shadow: 0 0 0 12px rgba(255, 210, 120, 0); }
   }
+  .preload { position: fixed; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
   @media (max-height: 520px) { .sign { display: none; } }
 </style>
 </head>
@@ -112,6 +113,15 @@
     <div class="hint">轻点画面开启音乐 · 也可点右下角继续放烟花</div>
     <div class="sign">for Jorgie · christmas-tree-v17.6</div>
   </div>
+</div>
+
+<div class="preload" aria-hidden="true">
+  <img src="assets/photos/1.jpg" alt="" />
+  <img src="assets/photos/2.jpg" alt="" />
+  <img src="assets/photos/3.jpg" alt="" />
+  <img src="assets/photos/4.jpg" alt="" />
+  <img src="assets/photos/5.jpg" alt="" />
+  <img src="assets/photos/6.jpg" alt="" />
 </div>
 
 <button id="music" type="button" aria-label="背景音乐">
@@ -475,23 +485,41 @@
       if (!img || !img._ready) continue;
 
       var cycle = ((t + p.ph) % p.period) / p.period;
-      var local = (cycle - 0.06) / 0.40;
+      var local = (cycle - 0.04) / 0.56;
       if (local < 0 || local > 1) continue;
 
-      var fade = 1;
-      if (local < 0.10) fade = local / 0.10;
-      else if (local > 0.80) fade = (1 - local) / 0.20;
-      if (fade <= 0) continue;
+      /* 由小变大 → 停留 → 慢慢淡出 */
+      var fade, scale;
+      if (local < 0.16) {
+        var kin = local / 0.16;
+        var ease = 1 - Math.pow(1 - kin, 3);
+        scale = 0.26 + 0.80 * ease;
+        fade = Math.min(1, kin * 2.6);
+      } else if (local < 0.60) {
+        scale = 1.06 + (local - 0.16) * 0.05;
+        fade = 1;
+      } else {
+        var kout = (local - 0.60) / 0.40;
+        scale = 1.08 + kout * 0.10;
+        fade = Math.pow(1 - kout, 1.35);
+      }
+      if (fade <= 0.005) continue;
 
       var f = FOCAL / (FOCAL + o.zr);
       var depth = (o.zr + R) / (2 * R);
       depth = depth < 0 ? 0 : depth > 1 ? 1 : depth;
 
-      var size = p.size * f * (1 + (1 - depth) * 0.25);
+      var size = p.size * f * (1 + (1 - depth) * 0.25) * scale;
       var px = CX + o.xr * f;
       var py = BASE - p.y * f;
-      var pop = 0.86 + 0.14 * Math.min(1, local / 0.18);
-      var w = size * pop, h = size * pop;
+
+      /* 跟随照片原始比例，横图竖图都不裁人 */
+      var asp = 1;
+      if (img.naturalWidth && img.naturalHeight) {
+        asp = img.naturalWidth / img.naturalHeight;
+        asp = asp < 0.62 ? 0.62 : asp > 1.85 ? 1.85 : asp;
+      }
+      var h = size, w = size * asp;
 
       ctx.save();
       ctx.translate(px, py);
@@ -517,7 +545,7 @@
 
       if (local < 0.10) {
         ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = (1 - local / 0.10) * 0.55;
+        ctx.globalAlpha = (1 - local / 0.10) * 0.5;
         roundRect(ctx, -w / 2, -h / 2, w, h, w * 0.07);
         ctx.fillStyle = "#ffffff";
         ctx.fill();
