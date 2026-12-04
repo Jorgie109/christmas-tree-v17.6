@@ -507,7 +507,7 @@
       var depth = (o.zr + R) / (2 * R);
       depth = depth < 0 ? 0 : depth > 1 ? 1 : depth;
 
-      var size = p.size * f * (1 + (1 - depth) * 0.25) * scale;
+      var size = p.size * f * (1 + (1 - depth) * 0.25) * scale * (W < 620 ? 0.74 : 1);
       var px = CX + o.xr * f;
       var py = BASE - p.y * f;
 
