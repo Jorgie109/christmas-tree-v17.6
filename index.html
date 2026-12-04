@@ -120,8 +120,6 @@
   <img src="assets/photos/2.jpg" alt="" />
   <img src="assets/photos/3.jpg" alt="" />
   <img src="assets/photos/4.jpg" alt="" />
-  <img src="assets/photos/5.jpg" alt="" />
-  <img src="assets/photos/6.jpg" alt="" />
 </div>
 
 <button id="music" type="button" aria-label="背景音乐">
@@ -266,7 +264,7 @@
 
     var imgCount = PHOTO_SLOT;
     if (imgCount) {
-      var nP = mobile ? 4 : 6;
+      var nP = mobile ? 3 : 4;
       for (var p = 0; p < nP; p++) {
         var tp = 0.28 + (p / nP) * 0.60;
         if (tp > 0.92) tp = 0.92;
@@ -318,7 +316,7 @@
   }
 
   var photoImgs = [];
-  var PHOTO_SLOT = 6;   /* 照片槽位数量：assets/photos/1 … 6 */
+  var PHOTO_SLOT = 4;   /* 照片槽位数量：assets/photos/1 … 6 */
 
   /* 每个槽位按 jpg → png → 内置占位图 的顺序尝试，缺哪张就自动退回占位图 */
   function loadPhotoImages() {
@@ -524,7 +522,7 @@
       ctx.save();
       ctx.translate(px, py);
       ctx.rotate(p.tilt + Math.sin(t * 0.6 + p.ph) * 0.02);
-      ctx.globalAlpha = fade * (0.72 + 0.28 * depth);
+      ctx.globalAlpha = fade * (0.86 + 0.14 * depth);
 
       var spr = makeGlow("#ffe9c2", true);
       var gs = w * 2.0;
