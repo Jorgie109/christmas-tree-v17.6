@@ -44,7 +44,8 @@
     animation: breathe 4.6s ease-in-out infinite;
   }
   .title span {
-    display: block; font-size: .5em; letter-spacing: .2em; margin-top: .3em;
+    display: block; font-size: .44em; letter-spacing: .12em; margin-top: .34em;
+    white-space: nowrap;
     background: linear-gradient(180deg, #fff7e2 0%, #ffd48a 55%, #e6a34a 100%);
     -webkit-background-clip: text; background-clip: text;
   }
@@ -105,11 +106,11 @@
 <div class="overlay">
   <div class="top">
     <div class="eyebrow">Christmas 2026</div>
-    <div class="title">Merry Christmas<span>圣 诞 快 乐</span></div>
+    <div class="title">Merry Christmas<span>Jorgie · 祝你圣诞快乐</span></div>
   </div>
   <div class="bottom">
     <div class="hint">轻点画面开启音乐 · 也可点右下角继续放烟花</div>
-    <div class="sign">christmas-tree-v17.6</div>
+    <div class="sign">for Jorgie · christmas-tree-v17.6</div>
   </div>
 </div>
 
@@ -720,7 +721,7 @@
     }
   }
 
-  /* 内置八音盒：自创的冬日雪夜氛围旋律（D–Bm–G–A 循环） */
+  /* 内置八音盒：公版圣诞颂歌串烧（Silent Night → Jingle Bells） */
   function startSynth() {
     if (synth) return;
     var AC = window.AudioContext || window.webkitAudioContext;
@@ -740,8 +741,8 @@
       }
     }
     conv.buffer = ir;
-    var wet = ac.createGain(); wet.gain.value = 0.30;
-    var dry = ac.createGain(); dry.gain.value = 0.75;
+    var wet = ac.createGain(); wet.gain.value = 0.32;
+    var dry = ac.createGain(); dry.gain.value = 0.72;
     conv.connect(wet); wet.connect(master);
     dry.connect(master);
 
@@ -760,11 +761,11 @@
       var g2 = ac.createGain();
       o1.type = "sine"; o2.type = "triangle";
       o1.frequency.value = freq;
-      o2.frequency.value = freq * 2.005;
+      o2.frequency.value = freq * 2.004;
       g.gain.setValueAtTime(0, when);
       g.gain.linearRampToValueAtTime(vol, when + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
-      g2.gain.value = 0.26;
+      g2.gain.value = 0.24;
       o1.connect(g); o2.connect(g2); g2.connect(g);
       g.connect(dry); g.connect(conv);
       o1.start(when); o2.start(when);
@@ -776,11 +777,11 @@
       var o2 = ac.createOscillator();
       var g = ac.createGain();
       var lp = ac.createBiquadFilter();
-      lp.type = "lowpass"; lp.frequency.value = 900;
+      lp.type = "lowpass"; lp.frequency.value = 780;
       o.type = "sine"; o.frequency.value = freq;
-      o2.type = "sine"; o2.frequency.value = freq * 1.5; o2.detune.value = 6;
+      o2.type = "sine"; o2.frequency.value = freq * 1.5; o2.detune.value = 5;
       g.gain.setValueAtTime(0, when);
-      g.gain.linearRampToValueAtTime(vol, when + 1.1);
+      g.gain.linearRampToValueAtTime(vol, when + 0.8);
       g.gain.linearRampToValueAtTime(0.0001, when + dur);
       o.connect(lp); o2.connect(lp); lp.connect(g);
       g.connect(dry); g.connect(conv);
@@ -788,38 +789,78 @@
       o.stop(when + dur + 0.1); o2.stop(when + dur + 0.1);
     }
 
-    var chords = [
-      { bass: "D2", tones: ["D4", "F#4", "A4"] },
-      { bass: "B1", tones: ["B3", "D4", "F#4"] },
-      { bass: "G1", tones: ["G3", "B3", "D4"] },
-      { bass: "A1", tones: ["A3", "C#4", "E4"] }
+    /* ---- 曲谱：每小节用 | 分隔，音符写作 音名+八度:拍数 ---- */
+    var SECTIONS = [
+      {
+        bpm: 60, beats: 3,
+        melody:
+          "G4:1 A4:1 G4:1 | E4:3 | G4:1 A4:1 G4:1 | E4:3 | " +
+          "D5:2 D5:1 | B4:3 | C5:1 C5:1 G4:1 | A4:2 A4:1 |",
+        chords: ["C3", "C3", "C3", "C3", "G2", "G2", "C3", "C3"]
+      },
+      {
+        bpm: 112, beats: 4,
+        melody:
+          "E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1 D4:1 | E4:4 | " +
+          "F4:1 F4:1 F4:2 | F4:1 E4:1 E4:1 E4:1 | E4:1 D4:1 D4:1 E4:1 | D4:2 G4:2 | " +
+          "E4:1 E4:1 E4:2 | E4:1 E4:1 E4:2 | E4:1 G4:1 C4:1 D4:1 | E4:4 | " +
+          "F4:1 F4:1 F4:2 | F4:1 E4:1 E4:1 E4:1 | G4:1 G4:1 F4:1 D4:1 | C4:4 |",
+        chords: ["C3", "C3", "C3", "C3", "F2", "C3", "G2", "C3",
+                 "C3", "C3", "C3", "C3", "F2", "C3", "G2", "C3"]
+      }
     ];
-    var pattern = [0, 2, 1, 2, 0, 2, 1, 2];
-    var beat = 60 / 68, eighth = beat / 2;
-    var step = 0, nextTime = ac.currentTime + 0.2, chordIdx = 0;
 
-    function schedule() {
-      while (nextTime < ac.currentTime + 0.9) {
-        var c = chords[chordIdx];
-        var name = c.tones[pattern[step % 8]];
-        var freq = nf(name) * 2;
-        bell(freq, nextTime, rnd(1.1, 1.7), 0.085);
-        if (step % 4 === 0) bell(freq * 0.5, nextTime, 1.9, 0.05);
-        if (Math.random() < 0.10) {
-          bell(nf(c.tones[(Math.random() * 3) | 0]) * 4, nextTime + 0.05, 1.4, 0.032);
+    /* 把曲谱展开成时间轴（秒） */
+    var notes = [], pads = [], total = 0;
+    for (var si = 0; si < SECTIONS.length; si++) {
+      var sec = SECTIONS[si];
+      var spb = 60 / sec.bpm;
+      var bars = sec.melody.split("|");
+      for (var bi = 0; bi < bars.length; bi++) {
+        var items = bars[bi].replace(/^\s+|\s+$/g, "").split(/\s+/);
+        var pos = 0;
+        for (var ni = 0; ni < items.length; ni++) {
+          if (!items[ni]) continue;
+          var parts = items[ni].split(":");
+          var nm = parts[0];
+          var d = parseFloat(parts[1] || "1");
+          if (nm !== "R") {
+            notes.push({ t: total + pos * spb, f: nf(nm), d: d * spb });
+          }
+          pos += d;
         }
-        if (step % 8 === 0) {
-          pad(nf(c.bass), nextTime, beat * 4.4, 0.055);
-          chordIdx = (chordIdx + 1) % chords.length;
-        }
-        nextTime += eighth;
-        step++;
+        var rootName = sec.chords[bi % sec.chords.length];
+        pads.push({ t: total, d: sec.beats * spb, f: nf(rootName) });
+        total += sec.beats * spb;
       }
     }
 
-    schedule();
-    var timer = setInterval(schedule, 200);
-    master.gain.linearRampToValueAtTime(0.85, ac.currentTime + 3.2);
+    /* 主旋律加一层高八度轻铃，做八音盒质感 */
+    var loopLen = total;
+
+    function scheduleLoop(atTime) {
+      var i, n;
+      for (i = 0; i < notes.length; i++) {
+        n = notes[i];
+        bell(n.f * 2, atTime + n.t, Math.min(2.4, n.d * 1.9 + 0.5), 0.075);
+        bell(n.f, atTime + n.t, Math.min(2.0, n.d * 1.6 + 0.4), 0.030);
+      }
+      for (i = 0; i < pads.length; i++) {
+        n = pads[i];
+        pad(n.f, atTime + n.t, n.d * 1.05, 0.045);
+      }
+    }
+
+    var nextLoop = ac.currentTime + 0.25;
+    function pump() {
+      while (nextLoop < ac.currentTime + 4) {
+        scheduleLoop(nextLoop);
+        nextLoop += loopLen;
+      }
+    }
+    pump();
+    var timer = setInterval(pump, 500);
+    master.gain.linearRampToValueAtTime(0.85, ac.currentTime + 3.0);
 
     synth = {
       pause: function () {
@@ -832,9 +873,9 @@
         try { ac.resume(); } catch (e) {}
         master.gain.cancelScheduledValues(ac.currentTime);
         master.gain.linearRampToValueAtTime(0.85, ac.currentTime + 0.8);
-        nextTime = Math.max(nextTime, ac.currentTime + 0.1);
+        nextLoop = Math.max(nextLoop, ac.currentTime + 0.2);
         clearInterval(timer);
-        timer = setInterval(schedule, 200);
+        timer = setInterval(pump, 500);
       }
     };
 
