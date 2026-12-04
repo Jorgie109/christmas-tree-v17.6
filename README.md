@@ -36,8 +36,8 @@ assets/music.mp3              # optional, drop your own track here to override t
 
 ## Customising
 
+- **Photos (推荐)**: 把照片命名为 `1.jpg` ~ `6.jpg` 放进 `assets/photos/`，页面自动替换，无需改代码。详见 [`assets/photos/README.md`](assets/photos/README.md)。缺哪个槽位就自动退回内置占位图。
 - **Music**: put an audio file at `assets/music.mp3`. If it loads, it loops automatically; if it fails, the built-in music box plays instead.
-- **Photos**: the `PHOTOS` array near the top of the inline script holds base64 data URIs. Replace the entries with your own base64 JPEG/PNG to show your own photos.
 - **Rotation speed**: `rot += 0.16 * dt;` in `frame()`.
 - **Firework cadence**: `nextFire = t + rnd(1.6, 3.2);` in `autoFireworks()`.
 

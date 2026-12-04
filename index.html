@@ -254,9 +254,9 @@
       });
     }
 
-    var imgCount = PHOTOS.length;
+    var imgCount = PHOTO_SLOT;
     if (imgCount) {
-      var nP = mobile ? 4 : 5;
+      var nP = mobile ? 4 : 6;
       for (var p = 0; p < nP; p++) {
         var tp = 0.28 + (p / nP) * 0.60;
         if (tp > 0.92) tp = 0.92;
@@ -308,14 +308,31 @@
   }
 
   var photoImgs = [];
+  var PHOTO_SLOT = 6;   /* 照片槽位数量：assets/photos/1 … 6 */
+
+  /* 每个槽位按 jpg → png → 内置占位图 的顺序尝试，缺哪张就自动退回占位图 */
   function loadPhotoImages() {
     photoImgs = [];
-    for (var i = 0; i < PHOTOS.length; i++) {
-      var im = new Image();
-      im._ready = false;
-      im.onload = function () { this._ready = true; };
-      im.src = PHOTOS[i];
-      photoImgs.push(im);
+    for (var i = 0; i < PHOTO_SLOT; i++) {
+      (function (idx) {
+        var im = new Image();
+        im._ready = false;
+        im._stage = 0;
+        im.onload = function () { im._ready = true; };
+        im.onerror = function () {
+          im._stage++;
+          if (im._stage === 1) {
+            im.src = "assets/photos/" + (idx + 1) + ".png";
+          } else if (im._stage === 2) {
+            im.src = "assets/photos/" + (idx + 1) + ".jpeg";
+          } else {
+            im.onerror = null;
+            im.src = PHOTOS[idx % PHOTOS.length];
+          }
+        };
+        im.src = "assets/photos/" + (idx + 1) + ".jpg";
+        photoImgs.push(im);
+      })(i);
     }
   }
 
